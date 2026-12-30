@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://encarv.com/">
 <style>
 @font-face { font-family: Geist; src: url(geist.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-:root { --bg: #f4f4f4; --ink: #141414; --sign: #ffd60a; --on-sign: #141414; --font: Geist, system-ui, sans-serif; --round: 1.5rem; --case: none; --track: -.045em; }
+:root { --bg: #ffffff; --ink: #1b1035; --sign: #6d3bff; --on-sign: #ffffff; --font: Geist, system-ui, sans-serif; --round: 2.5rem; --case: none; --track: -.05em; }
 * { box-sizing: border-box; margin: 0; }
 body { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; gap: clamp(1.5rem, 4vw, 2.5rem); padding: clamp(1.25rem, 4vw, 3rem); background: var(--bg); color: var(--ink); font: 400 1rem/1.5 var(--font); -webkit-font-smoothing: antialiased; }
 header, footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; }
@@ -21,12 +21,28 @@ a { color: inherit; text-underline-offset: .25em; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
 main { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; width: 100%; max-width: 76rem; margin: 0 auto; }
-.sign { display: grid; align-content: space-between; gap: 1.75rem; min-height: clamp(24rem, 62svh, 36rem); padding: clamp(1.5rem, 3.5vw, 2.75rem); border-radius: var(--round); background: var(--sign); color: var(--on-sign); }
+.sign { position: relative; display: grid; align-content: space-between; gap: 1.75rem; min-height: clamp(24rem, 62svh, 36rem); padding: clamp(1.5rem, 3.5vw, 2.75rem); border-radius: var(--round); background: var(--sign); color: var(--on-sign); }
 .sign > p:first-child { font-weight: 600; }
 h1 { font-weight: 600; text-transform: var(--case); letter-spacing: var(--track); }
 h1 b { display: block; font-size: clamp(9rem, 20vw, 16rem); font-weight: 600; line-height: .8; }
-h1 span { display: block; margin-top: 1.25rem; font-size: clamp(1.5rem, 3.2vw, 2.5rem); line-height: 1.08; }
-button { justify-self: start; min-height: 3rem; padding: .7rem 1.35rem; border: 0; border-radius: var(--round); background: var(--on-sign); color: var(--sign); font: 600 1rem/1.2 var(--font); cursor: pointer; }
+h1 span { display: block; max-width: 7.5em; margin-top: 1.25rem; font-size: clamp(1.5rem, 3.2vw, 2.5rem); line-height: 1.08; }
+button { position: relative; justify-self: start; min-height: 3rem; padding: .7rem 1.35rem; border: 0; border-radius: var(--round); background: var(--on-sign); color: var(--sign); font: 600 1rem/1.2 var(--font); cursor: pointer; }
+/* The coquí rests on the sign, and leaves it to paint. */
+.rest { position: absolute; right: 4%; bottom: 0; height: 84%; width: auto; transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite alternate; transition: translate .5s cubic-bezier(.3, 1.4, .5, 1); }
+.painting .rest { translate: 0 120%; transition: none; }
+.sign { overflow: hidden; }
+@keyframes breathe { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg) scaleY(1.012); } }
+.walk { position: fixed; left: 0; bottom: 0; height: min(78svh, 40rem); width: auto; visibility: hidden; pointer-events: none; }
+.painting .walk { visibility: visible; view-transition-name: painter; }
+::view-transition-old(root), ::view-transition-old(painter) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(painter) { display: none; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: paint var(--time) linear both; }
+::view-transition-group(painter) { z-index: 2; animation: walk var(--time) linear both; }
+::view-transition-image-pair(painter) { animation: step .3s ease-in-out var(--steps) alternate; }
+@keyframes paint { from { clip-path: inset(0 calc(var(--wide) - var(--from) - var(--roller)) 0 0); } to { clip-path: inset(0 calc(-1 * var(--roller)) 0 0); } }
+@keyframes walk { from { transform: translate(var(--from), var(--top)); } to { transform: translate(var(--to), var(--top)); } }
+@keyframes step { from { transform: rotate(-1.8deg); } to { transform: translateY(-14px) rotate(1.8deg); } }
+@media (prefers-reduced-motion: reduce) { .rest { animation: none; } }
 button:active { transform: translateY(2px); }
 
 dl { display: grid; }
@@ -41,6 +57,9 @@ dd { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; wh
 @media (max-width: 52rem) {
   main { grid-template-columns: 1fr; }
   .sign { min-height: 25rem; }
+  .rest { right: 3%; height: 60%; }
+  h1 span { max-width: 5.2em; }
+  .walk { height: 52svh; }
   .graph div:nth-last-child(n + 27) { display: none; }
 }
 </style>
@@ -54,6 +73,7 @@ dd { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; wh
 <section class="sign">
 <p>Under construction</p>
 <h1><b>0</b><span>days since the last redesign</span></h1>
+<img class="rest" src="rest.webp" alt="A coquí in a yellow hard hat, holding a paint roller" width="557" height="900">
 <button type="button">Redesign it again</button>
 </section>
 <section>
@@ -67,24 +87,60 @@ dd { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; wh
 <p>I'm a marketer. I do ship, just never the homepage.</p>
 </section>
 </main>
-<footer><p>Growth marketer for B2B services, from Puerto Rico, in Toulouse.</p><p id="look" aria-live="polite">Look 6: the one with the sign</p></footer>
+<img class="walk" src="walk.webp" alt="" width="742" height="900">
+<footer><p>Growth marketer for B2B services, from Puerto Rico, in Toulouse.</p><p id="look" aria-live="polite">Look 6: the start-up</p></footer>
 <script>
 const looks = [
+  ['the website from 1998', { bg: '#c0c0c0', ink: '#000080', sign: '#ff00ff', 'on-sign': '#ffff00', font: '"Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive', round: '0', case: 'none', track: '0' }],
+  ['the start-up', { bg: '#ffffff', ink: '#1b1035', sign: '#6d3bff', 'on-sign': '#ffffff', font: 'Geist, system-ui, sans-serif', round: '2.5rem', case: 'none', track: '-.05em' }],
+  ['the brutalist', { bg: '#ffffff', ink: '#000000', sign: '#ff3b1f', 'on-sign': '#000000', font: 'Impact, "Arial Narrow Bold", sans-serif', round: '0', case: 'uppercase', track: '-.01em' }],
   ['the law firm', { bg: '#f3efe6', ink: '#1d2433', sign: '#1d2b4a', 'on-sign': '#f3e9d2', font: 'Georgia, "Times New Roman", serif', round: '0', case: 'none', track: '-.02em' }],
   ['the hacker', { bg: '#0b0f0c', ink: '#7dff9a', sign: '#7dff9a', 'on-sign': '#0b0f0c', font: 'ui-monospace, Menlo, Consolas, monospace', round: '0', case: 'lowercase', track: '-.06em' }],
-  ['the start-up', { bg: '#ffffff', ink: '#1b1035', sign: '#6d3bff', 'on-sign': '#ffffff', font: 'Geist, system-ui, sans-serif', round: '3rem', case: 'none', track: '-.05em' }],
-  ['the website from 1998', { bg: '#c0c0c0', ink: '#000080', sign: '#ff00ff', 'on-sign': '#ffff00', font: '"Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive', round: '0', case: 'none', track: '0' }],
-  ['the brutalist', { bg: '#ffffff', ink: '#000000', sign: '#ff3b1f', 'on-sign': '#000000', font: 'Impact, "Arial Narrow Bold", sans-serif', round: '0', case: 'uppercase', track: '-.01em' }],
-  ['the one with the sign, again', { bg: '#f4f4f4', ink: '#141414', sign: '#ffd60a', 'on-sign': '#141414', font: 'Geist, system-ui, sans-serif', round: '1.5rem', case: 'none', track: '-.045em' }],
+  ['the building site', { bg: '#f4f4f4', ink: '#141414', sign: '#ffd60a', 'on-sign': '#141414', font: 'Geist, system-ui, sans-serif', round: '1.5rem', case: 'none', track: '-.045em' }],
 ];
+const root = document.documentElement;
+const walk = document.querySelector('.walk');
+const button = document.querySelector('button');
+const canPaint = 'startViewTransition' in document && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let thrown = 5;
-document.querySelector('button').addEventListener('click', () => {
-  const [name, vars] = looks[(thrown - 5) % looks.length];
-  thrown += 1;
-  for (const [k, v] of Object.entries(vars)) document.documentElement.style.setProperty(`--${k}`, v);
+let at = 1; // the start-up, which the page wears without script
+
+function wear(i) {
+  at = i;
+  const [name, vars] = looks[at];
+  for (const [k, v] of Object.entries(vars)) root.style.setProperty(`--${k}`, v);
   document.getElementById('thrown').textContent = thrown;
   document.getElementById('look').textContent = `Look ${thrown + 1}: ${name}`;
-});
+}
+
+// The coquí walks across, and the new look appears behind his roller.
+async function redesign() {
+  if (root.classList.contains('painting')) return;
+  thrown += 1;
+  const next = (at + 1) % looks.length;
+  if (!canPaint) return wear(next);
+  root.classList.add('painting');
+  const w = walk.offsetWidth;
+  const measures = { from: -w, to: innerWidth, top: walk.offsetTop, roller: w * 0.84, wide: innerWidth }; // 84%: where the roller is in the picture
+  for (const [k, v] of Object.entries(measures)) root.style.setProperty(`--${k}`, `${v}px`);
+  const time = 1500 + innerWidth * 0.7;
+  root.style.setProperty('--time', `${time}ms`);
+  root.style.setProperty('--steps', Math.floor(time / 300)); // counted, since an endless step would never let the painting finish
+  try {
+    const paint = document.startViewTransition(() => wear(next));
+    await paint.finished;
+  } finally {
+    root.classList.remove('painting');
+  }
+}
+button.addEventListener('click', redesign);
+
+// He opens the show by painting over the site of 1998.
+if (canPaint) {
+  thrown = 4;
+  wear(0);
+  Promise.all([document.fonts.ready, walk.decode().catch(() => {})]).then(() => setTimeout(redesign, 900));
+}
 </script>
 </body>
 </html>
